@@ -16,6 +16,10 @@ type Options = {
 export function combobox(input: HTMLInputElement, list: HTMLUListElement, { find, pick, escape }: Options) {
   let results: SearchEntry[] = []
   let active = 0
+  // A press on the list is under way. iPadOS Safari takes focus from the box
+  // when a tap lifts, even with pointerdown prevented, and before the click:
+  // closing the list then would drop the tap on whatever is under it.
+  let pressing = false
 
   function open(show: boolean) {
     list.hidden = !show
@@ -34,10 +38,8 @@ export function combobox(input: HTMLInputElement, list: HTMLUListElement, { find
         li.innerHTML = `<span class="name"></span><small></small>`
         li.querySelector(".name")!.textContent = r.name
         li.querySelector("small")!.textContent = hintOf(r)
-        // Keep focus in the box while pressing (so it doesn't blur and close
-        // the list mid-tap), and pick on click, so the tap ends here rather
-        // than on whatever is under the list once it's gone.
-        li.addEventListener("pointerdown", (e) => e.preventDefault())
+        // Pick on click, so the tap ends here rather than on whatever is under
+        // the list once it's gone (the list stays while pressed, see below).
         li.addEventListener("click", () => choose(r))
         li.addEventListener("pointermove", () => highlight(i))
         return li
@@ -63,6 +65,7 @@ export function combobox(input: HTMLInputElement, list: HTMLUListElement, { find
   }
 
   function choose(entry: SearchEntry) {
+    pressing = false
     clear()
     pick(entry)
   }
@@ -83,8 +86,28 @@ export function combobox(input: HTMLInputElement, list: HTMLUListElement, { find
     else return
     e.preventDefault()
   })
+  // Keep focus in the box while pressing the list where the browser allows,
+  // and keep the list up until the press ends where it doesn't.
+  list.addEventListener("pointerdown", (e) => {
+    e.preventDefault()
+    pressing = true
+  })
+  // A press that ends without a pick (scrolled the list, slid off it) puts
+  // the list away if the box has lost focus meanwhile. Late enough for the
+  // click, which comes after pointerup.
+  function release() {
+    if (!pressing) return
+    setTimeout(() => {
+      if (!pressing) return
+      pressing = false
+      if (document.activeElement !== input) open(false)
+    }, 500)
+  }
+  addEventListener("pointerup", release)
+  addEventListener("pointercancel", release)
+
   // Leaving the box puts the list away; coming back brings it back.
-  input.addEventListener("blur", () => open(false))
+  input.addEventListener("blur", () => pressing || open(false))
   input.addEventListener("focus", () => list.children.length && open(true))
 
   return { clear }
