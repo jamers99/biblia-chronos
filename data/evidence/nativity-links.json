@@ -1,0 +1,27 @@
+{
+  "passage": "luke.1-2,matt.1-2",
+  "ai": {"model":"claude","on":"2026-12-20"},
+  "agreed": [
+    "participated-in:elisabeth_1152>birth-of-john-the-baptist@a2f3d0",
+    "participated-in:gabriel_1261>john-s-birth-predicted@4b62db",
+    "participated-in:gabriel_1261>the-annunciation@b627c6",
+    "participated-in:joseph_1715>birth-of-jesus@a92516",
+    "participated-in:joseph_1715>jesus-as-a-child-in-the-temple@ab847d",
+    "participated-in:mary_1938>an-angel-speaks-to-joseph-in-a-dream@202ca3",
+    "participated-in:mary_1938>birth-of-jesus@d9f30f",
+    "participated-in:mary_1938>wise-men-visit-jesus@f3bf24"
+  ],
+  "facts": {
+    "occurred-at:birth-of-john-the-baptist>judea_657@5bdf85": {"refs":["luke.1.40","luke.1.57","luke.1.58","luke.1.65"],"note":"Born at Zacharias's house (1:40, 1:57); the neighbours 'round about them' spread the news 'throughout all the hill country of Judaea' (1:65)."},
+    "occurred-at:mary-visits-elizabeth>judea_657@46ba52": {"refs":["luke.1.39","luke.1.40","luke.1.65"],"note":"Mary went 'into the hill country... a city of Juda' to Zacharias's house (1:39-40); 1:65 calls that country 'the hill country of Judaea'."},
+    "participated-in:anna_268>temple-presentation-of-jesus@e2ab1d": {"refs":["luke.2.36","luke.2.37","luke.2.38"],"note":"Anna, in the temple, 'coming in that instant gave thanks' and 'spake of him' to all looking for redemption (2:37-38)."},
+    "participated-in:augustus_366>birth-of-jesus@8a45ff": {"refs":["luke.2.1","luke.2.3","luke.2.4"],"note":"Augustus acts within the range: his decree (2:1) sends Joseph to Bethlehem to be taxed (2:3-4). He is not present at the birth itself."},
+    "participated-in:jesus_905>joseph-and-mary-flee-to-egypt@6f53c3": {"refs":["matt.2.1","matt.2.13","matt.2.14"],"note":"Joseph 'took the young child and his mother by night, and departed into Egypt' (2:14); the child is Jesus (2:1)."},
+    "participated-in:jesus_905>wise-men-visit-jesus@9f7d48": {"refs":["matt.2.1","matt.2.9","matt.2.11"],"note":"The star stood over 'where the young child was'; they 'worshipped him' and presented gifts (2:9, 2:11). The child is Jesus (2:1)."},
+    "participated-in:mary_1938>jesus-as-a-child-in-the-temple@e05ec0": {"refs":["luke.2.34","luke.2.43","luke.2.45","luke.2.48"],"note":"'Joseph and his mother' seek him (2:43-45); 'his mother said unto him, Son...' (2:48). Luke names her 'Mary his mother' (2:34)."},
+    "participated-in:simeon_2742>temple-presentation-of-jesus@dfaa62": {"refs":["luke.2.25","luke.2.27","luke.2.28","luke.2.34"],"note":"Simeon came into the temple, 'took he him up in his arms, and blessed God' (2:27-28), then blessed the parents (2:34)."},
+    "participated-in:zacharias_2971>birth-of-john-the-baptist@60cf23": {"refs":["luke.1.62","luke.1.63","luke.1.64","luke.1.67"],"note":"Zacharias wrote 'His name is John' (1:63), his tongue was loosed (1:64), and he prophesied (1:67)."},
+    "participated-in:jesus_905>an-angel-speaks-to-joseph-in-a-dream@feaf28": {"refs":["matt.1.18","matt.1.20","matt.1.25"],"note":"Jesus is born and named within the range: 'brought forth her firstborn son: and he called his name JESUS' (1:25). 1:21 is only the angel's prediction."},
+    "participated-in:john_1676>mary-visits-elizabeth@8d8ec4": {"refs":["luke.1.36","luke.1.41","luke.1.44","luke.1.60"],"note":"At Mary's greeting 'the babe leaped in her womb for joy' (1:41, 1:44). Elisabeth's unborn son (1:36) is named John at birth (1:60)."}
+  }
+}
