@@ -12,8 +12,14 @@ const FRICTION = 0.95 // share of velocity kept per 16 ms frame
 const MIN_SPEED = 0.03 // px/ms: slower than this, stop (or don't start)
 
 // Attach to a zoom behavior already called on `element`. `axes: "x"` keeps the
-// glide horizontal (the timeline); "xy" glides freely (the map).
-export function addInertia<E extends Element>(behavior: ZoomBehavior<E, unknown>, element: E, axes: "x" | "xy") {
+// glide horizontal (the timeline); "xy" glides freely (the map). `onEnd` is told
+// how fast, in px/ms, a glide ran into the left or right end of the view.
+export function addInertia<E extends Element>(
+  behavior: ZoomBehavior<E, unknown>,
+  element: E,
+  axes: "x" | "xy",
+  onEnd?: (vx: number) => void,
+) {
   if (reducedMotion()) return
   let samples: { t: number; x: number; y: number; k: number }[] = []
   let frame = 0
@@ -46,8 +52,15 @@ export function addInertia<E extends Element>(behavior: ZoomBehavior<E, unknown>
       const glide = (now: number) => {
         const ms = now - then
         then = now
-        const k = zoomTransform(element).k
-        behavior.translateBy(select(element), (vx * ms) / k, (vy * ms) / k)
+        const from = zoomTransform(element)
+        behavior.translateBy(select(element), (vx * ms) / from.k, (vy * ms) / from.k)
+        const to = zoomTransform(element)
+        // Stopped by an end: no point gliding on against it.
+        if (Math.abs(to.x - from.x) < Math.abs(vx * ms) / 2) {
+          onEnd?.(vx)
+          vx = 0
+        }
+        if (Math.abs(to.y - from.y) < Math.abs(vy * ms) / 2) vy = 0
         const decay = FRICTION ** (ms / 16)
         vx *= decay
         vy *= decay

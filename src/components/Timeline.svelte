@@ -9,11 +9,15 @@
   // d3-scale does the math, d3-zoom handles wheel/drag/pinch (d3-transition
   // animates jumps), Svelte renders the SVG. Lanes are re-packed on every
   // zoom (not on pan), heaviest first, so zooming in reveals more.
-  import { onMount } from "svelte"
+  //
+  // Everything on the timeline is drawn in "world" pixels: the whole timeline
+  // at the current zoom, from 0 at Creation. A drag then only slides the
+  // drawing (`slide`) rather than redrawing it, which is what keeps it smooth.
+  import { onMount, untrack } from "svelte"
   import { fade, scale } from "svelte/transition"
   import { cubicOut } from "svelte/easing"
   import { scaleLinear } from "d3-scale"
-  import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from "d3-zoom"
+  import { zoom, zoomIdentity, zoomTransform, type ZoomBehavior, type ZoomTransform } from "d3-zoom"
   import { select } from "d3-selection"
   import "d3-transition"
   import { packLanes, type TimelineItem, type TimelinePeriod } from "../lib/timeline.ts"
@@ -21,6 +25,7 @@
   import { formatSpan, formatYear, labelWidth } from "../lib/format.ts"
   import { entityUrl, setHash } from "../lib/url.ts"
   import { addInertia } from "../lib/inertia.ts"
+  import { addOverscroll, stretch } from "../lib/overscroll.ts"
   import { remember } from "../lib/remember.ts"
   import { ms } from "../lib/motion.ts"
 
@@ -35,6 +40,7 @@
   const STRIP = 64 // overview strip area at the bottom
   const CARD_W = 340
   const CARD_TOP = 84 // below the site bar
+  const INSET = 6 // window edge to a label stuck to it
   const TRACK_GAP = 40 // axis to the kingdoms track, below the tick labels
   const TRACK_LABEL = 14 // a row's label line: the kingdom, then its houses
   const TRACK_BLOCK = 18
@@ -49,7 +55,8 @@
 
   let width = $state(1200)
   let height = $state(800)
-  let transform = $state<ZoomTransform>(zoomIdentity)
+  let transform = $state.raw<ZoomTransform>(zoomIdentity)
+  let pull = $state(0) // how far it's being pulled past an end (see overscroll.ts)
   // Raw, not deeply reactive: these hold items from props, compared by identity.
   let selected = $state.raw<TimelineItem | TimelinePeriod>()
   let hovered = $state.raw<{ item: TimelineItem; x: number; y: number; note?: string }>()
@@ -61,6 +68,7 @@
   let root: HTMLDivElement
   let svg: SVGSVGElement
   let behavior: ZoomBehavior<SVGSVGElement, unknown>
+  let laidOut: number // the width the view was last laid out for
 
   const axisY = $derived(Math.max(FIRST_LANE_TOP + 2 * EVENT_GAP + 40, Math.round(height * 0.47)))
   const eventLanes = $derived(Math.floor((axisY - 40 - FIRST_LANE_TOP) / EVENT_GAP) + 1)
@@ -71,8 +79,38 @@
   const personY = (lane: number) => peopleTop + lane * PERSON_GAP
 
   const base = $derived(scaleLinear().domain(domain).range([0, width]))
-  const x = $derived(transform.rescaleX(base))
-  const ticks = $derived(x.ticks(Math.max(2, Math.floor(width / 130))).filter(Number.isInteger))
+  const k = $derived(transform.k)
+  const x = $derived(scaleLinear().domain(domain).range([0, width * k]))
+
+  // The window's left edge, in world pixels, and what slides the drawing there.
+  // Pulled past an end, the drawing also stretches away from that end.
+  const left = $derived(-transform.x)
+  const slide = $derived.by(() => {
+    const wide = stretch(pull, width)
+    const end = pull < 0 ? width : 0
+    return `matrix(${wide} 0 0 1 ${end - (left + end) * wide} 0)`
+  })
+  // What's drawn: the window and an eighth more, moving along in steps of an
+  // eighth, so a drag only adds and removes things now and then. The steps count
+  // from where the last zoom left off: from a fixed place, zooming would shift
+  // them about, and things near the edges would come and go on every frame.
+  const step = $derived(width / 8)
+  const zoomedAt = $derived.by(() => (k, untrack(() => left)))
+  const from = $derived(zoomedAt + Math.floor((left - zoomedAt) / step) * step)
+  const to = $derived(from + width + step)
+  const inWindow = ([x0, x1]: readonly number[]) => x1 > left && x0 < left + width
+  // Where text starting at `start` goes: it sticks just inside the window's left
+  // edge while its item runs off that side, up to `most`. Text that can't reach
+  // the edge before the next step doesn't look at `left`, so drags leave it alone.
+  const stick = (start: number, most: number) =>
+    start >= from + step + INSET ? start : Math.max(start, Math.min(left + INSET, most))
+
+  const ticks = $derived(
+    scaleLinear()
+      .domain([x.invert(from), x.invert(to)])
+      .ticks(Math.max(2, Math.floor(width / 130)) * 1.125)
+      .filter((t) => Number.isInteger(t) && t >= domain[0] && t <= domain[1]),
+  )
 
   const isItem = (s: TimelineItem | TimelinePeriod | undefined): s is TimelineItem => !!s && "kind" in s
   const focus = $derived(isItem(selected) ? selected : undefined)
@@ -81,18 +119,16 @@
   // Anything on the timeline (an item, a reign, a kingdom) by its id.
   const dimmed = (id: string) => !!focus && id !== focus.id && !related.has(id)
 
-  // Lanes are packed in "world" pixels: the whole timeline at the current zoom
-  // with no pan applied, not just what's in view. Dragging only pans, so
+  // Lanes are packed for the whole timeline, not just what's in view, so
   // nothing changes lane mid-drag; lanes change only when the zoom does.
-  const k = $derived(transform.k)
-  const world = $derived(scaleLinear().domain(domain).range([0, width * k]))
+
   // An item's footprint: its mark plus its label, which starts at the mark.
   // Attested people's traces fade out past their first and last sighting.
   const FADE = 16
   const pad = (i: TimelineItem) => (i.kind === "person" && !i.lifetime ? FADE : 6)
   function extent(i: TimelineItem): [number, number] {
-    const left = world(i.start) - pad(i)
-    return [left, Math.max(world(i.end) + pad(i), left + labelWidth(i.name))]
+    const x0 = x(i.start) - pad(i)
+    return [x0, Math.max(x(i.end) + pad(i), x0 + labelWidth(i.name))]
   }
   // The selection and its connections jump the queue, so they're always shown.
   const priority = (i: TimelineItem) => (i === focus ? 2e9 : related.has(i.id) ? 1e9 + i.weight : i.weight)
@@ -110,9 +146,7 @@
     packLanes(items.filter((i) => i.kind === kind && !onTrack.has(i.id)), priority, extent, maxLanes, 12).placed
   const eventLayout = $derived(lanes("event", eventLanes))
   const peopleLayout = $derived(lanes("person", peopleLanes))
-  // World to screen is a shift by the pan, so culling is cheap.
-  const inView = (placed: typeof eventLayout) =>
-    placed.filter(({ x0, x1 }) => x1 + transform.x > 0 && x0 + transform.x < width)
+  const inView = (placed: typeof eventLayout) => placed.filter(({ x0, x1 }) => x1 > from && x0 < to)
   const visible = $derived([inView(eventLayout), inView(peopleLayout)])
 
   // --- Kingdoms track ----------------------------------------------------------
@@ -131,18 +165,18 @@
 
   const trackView = $derived(
     kingdoms.kingdoms
-      .filter((k) => x(k.end) > 0 && x(k.start) < width)
-      .map((k) => {
-        const box = rowBox(k)
-        const reigns = k.reigns.filter((r) => x(r.end) > -4 && x(r.start) < width + 4)
-        const labels = placeLabels([
-          { text: kingdomLabel(k), start: x(k.start), end: x(k.end), width: capsWidth(kingdomLabel(k)), tone: -1 },
+      .filter((k) => x(k.end) > from && x(k.start) < to)
+      .map((k) => ({
+        k,
+        box: rowBox(k),
+        reigns: k.reigns.filter((r) => x(r.end) > from - 4 && x(r.start) < to + 4),
+        labels: [
+          { text: kingdomLabel(k), start: x(k.start), end: x(k.end), width: capsWidth(kingdomLabel(k)), tone: -1, year: k.start },
           ...k.houses
             .filter((h) => h.named)
-            .map((h) => ({ text: h.name, start: x(h.start), end: x(h.end), width: houseWidth(h.name), tone: h.tone })),
-        ])
-        return { k, box, reigns, labels }
-      }),
+            .map((h) => ({ text: h.name, start: x(h.start), end: x(h.end), width: houseWidth(h.name), tone: h.tone, year: h.start })),
+        ],
+      })),
   )
   // Where a reign's block is drawn. The main line is a segmented bar: a hairline
   // between kings, a wider gap where the house changes. A co-regent or rival
@@ -200,9 +234,9 @@
       ),
     ]),
   )
-  // A label sticks to the left edge while its item runs off-screen, but never
-  // slides out of the item's footprint (where it could hit a neighbour).
-  const labelX = (i: TimelineItem, xs: number, xe: number) => Math.max(xs, Math.min(6, xe + 6 - labelWidth(i.name)))
+  const linkable = (id: string) => anchors.has(id) && inWindow(anchors.get(id)!)
+  // A label never slides out of its item's footprint (where it could hit a neighbour).
+  const labelX = (i: TimelineItem, xs: number, xe: number) => stick(xs, xe + 6 - labelWidth(i.name))
 
   // When an item is: a person we only see at a few dated moments says so, so
   // the span doesn't read as a lifetime.
@@ -217,17 +251,19 @@
   const ribbon = (i: TimelineItem) => 4 + 4 * Math.sqrt(i.weight / maxWeight)
   const strong = (i: TimelineItem) => i.weight > maxWeight * 0.12
 
-  // Large era names, sized to their band and clipped to it.
+  // Large era names, sized to the part of their band in view and clipped to it.
   const eraTitles = $derived(
     periods.flatMap((p) => {
-      const a = Math.max(0, x(p.start))
-      const b = Math.min(width, x(p.end))
-      const left = Math.max(x(p.start), 0) + 20
-      const size = Math.min(72, (b - left - 24) / (p.name.length * 0.85))
-      return b > a ? [{ p, a, b, left, size }] : []
+      const [a, b] = [x(p.start), x(p.end)]
+      const title = Math.max(a, left) + 20
+      const size = Math.min(72, (Math.min(b, left + width) - title - 24) / (p.name.length * 0.85))
+      return b > left && a < left + width ? [{ p, a, b, title, size }] : []
     }),
   )
   const tickLabel = (year: number) => (year === 0 ? "BC | AD" : formatYear(year))
+
+  // The years in view.
+  const shown = $derived([x.invert(left), x.invert(left + width)])
 
   // --- Overview strip ---------------------------------------------------------
 
@@ -255,7 +291,7 @@
   onMount(() => {
     // Measure now rather than waiting for the resize observer behind
     // bind:clientWidth, so the first view is laid out at the real size.
-    width = root.clientWidth
+    width = laidOut = root.clientWidth
     height = root.clientHeight
 
     behavior = zoom<SVGSVGElement, unknown>()
@@ -269,7 +305,7 @@
       )
       .on("zoom", (e) => (transform = e.transform))
     select(svg).call(behavior)
-    addInertia(behavior, svg, "x")
+    addInertia(behavior, svg, "x", addOverscroll(behavior, (px) => (pull = px)))
 
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
@@ -289,7 +325,7 @@
       behavior.transform(select(svg), span(saved.span[0], saved.span[1]))
       selected = saved.selected ? lookup(saved.selected) : undefined
     } else behavior.transform(select(svg), span(opening, domain[1]))
-    const forget = view.onLeave(() => ({ span: x.domain(), selected: selected?.id }))
+    const forget = view.onLeave(() => ({ span: shown, selected: selected?.id }))
     // Show it once that view is drawn (two frames: past this update and its
     // layout), so nothing slides or fades into place on the way in.
     let frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => (ready = true))))
@@ -310,7 +346,8 @@
     }
   })
 
-  // Keep zoom bounds in step with the window.
+  // Keep zoom bounds in step with the window, and the same years in view when
+  // its width changes (a phone turned on its side).
   $effect(() => {
     behavior
       ?.extent([
@@ -321,6 +358,10 @@
         [0, 0],
         [width, height],
       ])
+    if (width === laidOut) return
+    const { x, k } = zoomTransform(svg)
+    behavior.transform(select(svg), zoomIdentity.translate((x * width) / laidOut, 0).scale(k))
+    laidOut = width
   })
 
   // A selection is shareable: it lives in the URL hash.
@@ -329,10 +370,10 @@
     if (location.hash !== hash) setHash(hash.slice(1))
   })
 
-  // The view that shows exactly [start, end].
+  // The view that shows exactly [start, end], or as much of it as there is.
   function span(start: number, end: number) {
-    const k = width / (base(end) - base(start))
-    return zoomIdentity.scale(k).translate(-base(start), 0)
+    const [x0, x1] = [base(Math.max(start, domain[0])), base(Math.min(end, domain[1]))]
+    return zoomIdentity.scale(width / (x1 - x0)).translate(-x0, 0)
   }
   // Glide to show [start, end] with some room around it (or jump there).
   function flyTo(start: number, end: number, glide = true) {
@@ -373,15 +414,16 @@
 
   const card = $derived.by(() => {
     if (!focus) return undefined
+    const corner = { left: width - CARD_W - 24, top: CARD_TOP }
     const a = anchors.get(focus.id)
-    if (!a) return { left: width - CARD_W - 24, top: CARD_TOP }
+    if (!a || !inWindow(a)) return corner
     // Beside the mark if there's room on either side; otherwise (a bar wider
     // than the window) tucked into the top right.
-    const [x0, x1, y] = a
+    const [x0, x1, y] = [a[0] - left, a[1] - left, a[2]]
     const top = Math.max(CARD_TOP, Math.min(y - 120, height - STRIP - 290))
     if (x1 + 28 + CARD_W < width - 16) return { left: x1 + 28, top }
     if (x0 - 28 - CARD_W > 16) return { left: x0 - 28 - CARD_W, top }
-    return { left: width - CARD_W - 24, top: CARD_TOP }
+    return corner
   })
   const relatedPeople = $derived(
     (focus?.related ?? [])
@@ -441,178 +483,182 @@
       {#each eraTitles as { p, a, b } (p.id)}
         <clipPath id="tl-clip-{p.id}"><rect x={a} y="0" width={b - a} height={height} /></clipPath>
       {/each}
-      <clipPath id="tl-above-axis"><rect x="0" y="0" {width} height={axisY} /></clipPath>
+      <clipPath id="tl-above-axis"><rect x={from} y="0" width={to - from} height={axisY} /></clipPath>
     </defs>
 
     <!-- Eras: alternating bands, a dotted edge, and the era's name writ large -->
-    {#each eraTitles as { p, a, b, left, size }, n (p.id)}
-      <rect class="band" class:alt={periods.indexOf(p) % 2 === 1} x={a} y="0" width={b - a} {height} />
-      <line class="era-edge" x1={x(p.start)} x2={x(p.start)} y1="70" y2={height - STRIP - 10} />
-      {#if size >= 14}
-        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-        <g class="era" onclick={() => pickPeriod(p)}>
-          <text
-            class="era-name"
-            clip-path="url(#tl-clip-{p.id})"
-            x={left - 4}
-            y={ERA_TOP + size * 0.55}
-            style="font-size: {size}px">{p.name.toUpperCase()}</text
-          >
-          <text class="era-dates" x={left} y={ERA_TOP + size * 0.55 + 24}>{p.when}</text>
-        </g>
-      {/if}
-    {/each}
+    <g transform={slide}>
+      {#each eraTitles as { p, a, b, title, size } (p.id)}
+        <rect class="band" class:alt={periods.indexOf(p) % 2 === 1} x={a} y="0" width={b - a} {height} />
+        <line class="era-edge" x1={a} x2={a} y1="70" y2={height - STRIP - 10} />
+        {#if size >= 14}
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+          <g class="era" onclick={() => pickPeriod(p)}>
+            <text
+              class="era-name"
+              clip-path="url(#tl-clip-{p.id})"
+              x={title - 4}
+              y={ERA_TOP + size * 0.55}
+              style="font-size: {size}px">{p.name.toUpperCase()}</text
+            >
+            <text class="era-dates" x={title} y={ERA_TOP + size * 0.55 + 24}>{p.when}</text>
+          </g>
+        {/if}
+      {/each}
+    </g>
 
     <!-- The time axis -->
     <line x1="0" x2={width} y1={axisY} y2={axisY} stroke="url(#tl-axis)" stroke-width="1.5" />
-    {#each ticks as t (t)}
-      <line class="tick-mark" x1={x(t)} x2={x(t)} y1={axisY - 5} y2={axisY + 5} />
-      <text class="tick" x={x(t)} y={axisY + 22} text-anchor="middle">{tickLabel(t)}</text>
-    {/each}
+    <g transform={slide}>
+      {#each ticks as t (t)}
+        <line class="tick-mark" x1={x(t)} x2={x(t)} y1={axisY - 5} y2={axisY + 5} />
+        <text class="tick" x={x(t)} y={axisY + 22} text-anchor="middle">{tickLabel(t)}</text>
+      {/each}
 
-    <!-- Kingdoms: who sat on each throne, each king coloured by his house -->
-    {#each trackView as { k, box, reigns, labels } (k.id)}
-      <g class="kingdom">
-        {#each reigns as r (r.id)}
-          {@const b = reignBox(r, box)}
-          {@const w = kingWidth(r, k)}
-          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <g
-            class="reign tone-{r.tone}"
-            class:sub={r.sub > 0}
-            class:tall={tall(k)}
-            class:dim={dimmed(r.id)}
-            class:focus={focus?.id === r.id}
-            onclick={(e) => {
-              e.stopPropagation()
-              pickTrack(r.id)
-            }}
-            onpointerenter={(e) => {
-              if (e.pointerType !== "mouse") return
-              const item = byId.get(r.id)
-              if (item) hovered = { item, x: e.offsetX, y: b.y + b.h, note: `${r.king} · ${r.note ?? r.house}` }
-            }}
-            onpointerleave={() => (hovered = undefined)}
-          >
-            {#if r.sub}<rect class="hit" x={b.x0} y={b.y - 3} width={b.w} height={b.h + 6} />{/if}
-            <rect class="block" x={b.x0} y={b.y} width={b.w} height={b.h} rx={r.sub ? 1.5 : 2.5} />
-            {#if !r.sub && b.w > w + 10}
-              <text x={Math.max(b.x0 + 5, Math.min(6, b.x0 + b.w - 5 - w))} y={b.y + b.h / 2 + (tall(k) ? 5 : 4)}>{r.king}</text>
-            {/if}
-          </g>
-        {/each}
-        {#each labels as l (l.text + l.start)}
-          {#if l.tone === -1}
+      <!-- Kingdoms: who sat on each throne, each king coloured by his house -->
+      {#each trackView as { k, box, reigns, labels } (k.id)}
+        <g class="kingdom">
+          {#each reigns as r (r.id)}
+            {@const b = reignBox(r, box)}
+            {@const w = kingWidth(r, k)}
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-            <text
-              class="kingdom-name"
-              class:dim={dimmed(k.event)}
-              x={l.x}
-              y={box.label}
+            <g
+              class="reign tone-{r.tone}"
+              class:sub={r.sub > 0}
+              class:tall={tall(k)}
+              class:dim={dimmed(r.id)}
+              class:focus={focus?.id === r.id}
               onclick={(e) => {
                 e.stopPropagation()
-                pickTrack(k.event)
-              }}>{l.text}</text
+                pickTrack(r.id)
+              }}
+              onpointerenter={(e) => {
+                if (e.pointerType !== "mouse") return
+                const item = byId.get(r.id)
+                if (item) hovered = { item, x: e.offsetX, y: b.y + b.h, note: `${r.king} · ${r.note ?? r.house}` }
+              }}
+              onpointerleave={() => (hovered = undefined)}
             >
-          {:else}
-            <text class="house tone-{l.tone}" class:dim={!!focus} x={l.x} y={box.label}>{l.text}</text>
+              {#if r.sub}<rect class="hit" x={b.x0} y={b.y - 3} width={b.w} height={b.h + 6} />{/if}
+              <rect class="block" x={b.x0} y={b.y} width={b.w} height={b.h} rx={r.sub ? 1.5 : 2.5} />
+              {#if !r.sub && b.w > w + 10}
+                <text x={stick(b.x0 + 5, b.x0 + b.w - 5 - w)} y={b.y + b.h / 2 + (tall(k) ? 5 : 4)}>{r.king}</text>
+              {/if}
+            </g>
+          {/each}
+          {#each placeLabels(labels, left + INSET) as l (l.text + l.year)}
+            {#if l.tone === -1}
+              <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+              <text
+                class="kingdom-name"
+                class:dim={dimmed(k.event)}
+                x={l.x}
+                y={box.label}
+                onclick={(e) => {
+                  e.stopPropagation()
+                  pickTrack(k.event)
+                }}>{l.text}</text
+              >
+            {:else}
+              <text class="house tone-{l.tone}" class:dim={!!focus} x={l.x} y={box.label}>{l.text}</text>
+            {/if}
+          {/each}
+          {#if k.fate && x(k.end) + 8 < to}
+            <text class="fate" x={x(k.end) + 8} y={(box.y0 + box.y1) / 2 + 4}>{k.fate}</text>
+          {/if}
+        </g>
+      {/each}
+
+      <!-- Links from the selection to its connections -->
+      {#if focus && linkable(focus.id)}
+        {@const [fx0, fx1, fy] = anchors.get(focus.id)!}
+        {@const fx = (Math.max(fx0, left) + Math.min(fx1, left + width)) / 2}
+        {#each focus.related as id (id)}
+          {#if linkable(id)}
+            {@const [tx0, tx1, ty] = anchors.get(id)!}
+            {@const tx = (Math.max(tx0, left) + Math.min(tx1, tx0 + 60, left + width)) / 2}
+            <path
+              pathLength="1"
+              class="link"
+              class:to-event={byId.get(id)?.kind === "event"}
+              d="M{fx},{fy} C{fx},{(fy + ty) / 2} {tx},{(fy + ty) / 2} {tx},{ty}"
+            />
           {/if}
         {/each}
-        {#if k.fate && x(k.end) + 8 < width}
-          <text class="fate" x={x(k.end) + 8} y={(box.y0 + box.y1) / 2 + 4}>{k.fate}</text>
-        {/if}
-      </g>
-    {/each}
+      {/if}
 
-    <!-- Links from the selection to its connections -->
-    {#if focus && anchors.has(focus.id)}
-      {@const [fx0, fx1, fy] = anchors.get(focus.id)!}
-      {@const fx = (Math.max(fx0, 0) + Math.min(fx1, width)) / 2}
-      {#each focus.related as id (id)}
-        {#if anchors.has(id)}
-          {@const [tx0, tx1, ty] = anchors.get(id)!}
-          {@const tx = (Math.max(tx0, 0) + Math.min(tx1, tx0 + 60, width)) / 2}
-          <path
-            pathLength="1"
-            class="link"
-            class:to-event={byId.get(id)?.kind === "event"}
-            d="M{fx},{fy} C{fx},{(fy + ty) / 2} {tx},{(fy + ty) / 2} {tx},{ty}"
-          />
-        {/if}
-      {/each}
-    {/if}
-
-    <!-- Events above the axis, people below. Each item sits at its lane via a
-         CSS transform, so a lane change on zoom glides rather than jumps. Events
-         are clipped at the axis, so their stems can simply run long. -->
-    {#each visible as placed, section (section)}
-      <g clip-path={section === 0 ? "url(#tl-above-axis)" : undefined}>
-        {#each placed as { item } (item.id)}
-          {@const [xs, xe, y] = anchors.get(item.id)!}
-          {@const span = item.end > item.start}
-          <!-- Pointer layer; every item also has its own page and index entry. -->
-          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <g
-            class="item {item.kind}"
-            class:dim={dimmed(item.id)}
-            class:focus={item === focus}
-            style="transform: translateY({y}px)"
-            onclick={(e) => {
-              e.stopPropagation()
-              selected = item
-            }}
-            onpointerenter={(e) => {
-              if (e.pointerType === "mouse") hovered = { item, x: e.offsetX, y }
-            }}
-            onpointerleave={() => (hovered = undefined)}
-          >
-            {#if item.kind === "event"}
-              <line class="stem" x1={xs} x2={xs} y1="0" y2={axisY} />
-              <rect class="hit" x={xs - 8} y="-22" width={Math.max(xe - xs, labelWidth(item.name)) + 16} height="30" />
-              {#if span}
-                <rect class="bar" x={xs} y="-2.5" width={xe - xs} height="5" rx="2.5" />
+      <!-- Events above the axis, people below. Each item sits at its lane via a
+           CSS transform, so a lane change on zoom glides rather than jumps. Events
+           are clipped at the axis, so their stems can simply run long. -->
+      {#each visible as placed, section (section)}
+        <g clip-path={section === 0 ? "url(#tl-above-axis)" : undefined}>
+          {#each placed as { item } (item.id)}
+            {@const [xs, xe, y] = anchors.get(item.id)!}
+            {@const span = item.end > item.start}
+            <!-- Pointer layer; every item also has its own page and index entry. -->
+            <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+            <g
+              class="item {item.kind}"
+              class:dim={dimmed(item.id)}
+              class:focus={item === focus}
+              style="transform: translateY({y}px)"
+              onclick={(e) => {
+                e.stopPropagation()
+                selected = item
+              }}
+              onpointerenter={(e) => {
+                if (e.pointerType === "mouse") hovered = { item, x: e.offsetX, y }
+              }}
+              onpointerleave={() => (hovered = undefined)}
+            >
+              {#if item.kind === "event"}
+                <line class="stem" x1={xs} x2={xs} y1="0" y2={axisY} />
+                <rect class="hit" x={xs - 8} y="-22" width={Math.max(xe - xs, labelWidth(item.name)) + 16} height="30" />
+                {#if span}
+                  <rect class="bar" x={xs} y="-2.5" width={xe - xs} height="5" rx="2.5" />
+                {/if}
+                <circle class="dot" cx={xs} cy="0" r={dotRadius(item)} />
+                <text class:strong={strong(item)} x={span ? labelX(item, xs, xe) : xs + dotRadius(item) + 5} y={span ? -9 : 4}
+                  >{item.name}</text
+                >
+              {:else if !item.lifetime}
+                <!-- Lifespan unknown: a dot for each dated sighting on a faded trace -->
+                <rect class="hit" x={xs - FADE} y="-20" width={Math.max(xe - xs + 2 * FADE, labelWidth(item.name) + FADE)} height="30" />
+                <rect
+                  class="trace"
+                  x={xs - FADE}
+                  y="-1"
+                  width={xe - xs + 2 * FADE}
+                  height="2"
+                  fill="url(#{item === focus ? 'tl-trace-focus' : 'tl-trace'})"
+                />
+                {#each item.marks ?? [item.start] as year (year)}
+                  <circle class="sighting" cx={x(year)} cy="0" r={dotRadius(item) - 0.5} />
+                {/each}
+                <text class:strong={strong(item)} x={labelX(item, xs, xe)} y="-9">{item.name}</text>
+              {:else}
+                {@const h = ribbon(item)}
+                <rect class="hit" x={xs - 6} y="-20" width={Math.max(xe - xs, labelWidth(item.name)) + 12} height="30" />
+                <rect
+                  class="ribbon"
+                  x={xs}
+                  y={-h / 2}
+                  width={Math.max(6, xe - xs)}
+                  height={h}
+                  rx={h / 2}
+                  style={xe - xs > 40 ? `fill: url(#${item === focus ? "tl-focus" : "tl-person"})` : ""}
+                  filter={item === focus ? "url(#tl-glow)" : undefined}
+                />
+                <text class:strong={strong(item)} x={labelX(item, xs, xe)} y={-h / 2 - 5}>{item.name}</text>
               {/if}
-              <circle class="dot" cx={xs} cy="0" r={dotRadius(item)} />
-              <text class:strong={strong(item)} x={span ? labelX(item, xs, xe) : xs + dotRadius(item) + 5} y={span ? -9 : 4}
-                >{item.name}</text
-              >
-            {:else if !item.lifetime}
-              <!-- Lifespan unknown: a dot for each dated sighting on a faded trace -->
-              <rect class="hit" x={xs - FADE} y="-20" width={Math.max(xe - xs + 2 * FADE, labelWidth(item.name) + FADE)} height="30" />
-              <rect
-                class="trace"
-                x={xs - FADE}
-                y="-1"
-                width={xe - xs + 2 * FADE}
-                height="2"
-                fill="url(#{item === focus ? 'tl-trace-focus' : 'tl-trace'})"
-              />
-              {#each item.marks ?? [item.start] as year (year)}
-                <circle class="sighting" cx={x(year)} cy="0" r={dotRadius(item) - 0.5} />
-              {/each}
-              <text class:strong={strong(item)} x={labelX(item, xs, xe)} y="-9">{item.name}</text>
-            {:else}
-              {@const h = ribbon(item)}
-              <rect class="hit" x={xs - 6} y="-20" width={Math.max(xe - xs, labelWidth(item.name)) + 12} height="30" />
-              <rect
-                class="ribbon"
-                x={xs}
-                y={-h / 2}
-                width={Math.max(6, xe - xs)}
-                height={h}
-                rx={h / 2}
-                style={xe - xs > 40 ? `fill: url(#${item === focus ? "tl-focus" : "tl-person"})` : ""}
-                filter={item === focus ? "url(#tl-glow)" : undefined}
-              />
-              <text class:strong={strong(item)} x={labelX(item, xs, xe)} y={-h / 2 - 5}>{item.name}</text>
-            {/if}
-          </g>
-        {/each}
-      </g>
-    {/each}
+            </g>
+          {/each}
+        </g>
+      {/each}
+    </g>
 
     <!-- Overview strip: the whole story, with a window on what's in view -->
-    <g class="strip" onpointerdown={onStrip} onpointermove={onStrip} role="slider" aria-label="Overview" aria-valuenow={Math.round((x.domain()[0] + x.domain()[1]) / 2)} tabindex="-1">
+    <g class="strip" onpointerdown={onStrip} onpointermove={onStrip} role="slider" aria-label="Overview" aria-valuenow={Math.round((shown[0] + shown[1]) / 2)} tabindex="-1">
       <rect class="strip-hit" x={stripX - 8} y={stripY - 10} width={stripW + 16} height="40" />
       {#each periods as p, n (p.id)}
         <rect class="strip-era" class:alt={n % 2 === 1} x={sx(p.start)} y={stripY} width={Math.max(0, sx(p.end) - sx(p.start) - 1.5)} height="18" rx="2" />
@@ -622,9 +668,9 @@
       {/each}
       <rect
         class="strip-window"
-        x={Math.max(stripX, sx(x.domain()[0]))}
+        x={Math.max(stripX, sx(shown[0]))}
         y={stripY - 4}
-        width={Math.max(4, Math.min(stripX + stripW, sx(x.domain()[1])) - Math.max(stripX, sx(x.domain()[0])))}
+        width={Math.max(4, Math.min(stripX + stripW, sx(shown[1])) - Math.max(stripX, sx(shown[0])))}
         height="26"
         rx="4"
       />

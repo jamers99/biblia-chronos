@@ -78,6 +78,7 @@ Concretely: on a desktop everything should feel smooth and immediate, with no vi
 | Integrity checks (run before every build) | `scripts/check-data.ts` |
 | Dates and eras, scripture citations, genealogy | `src/lib/chronology.ts`, `scripture.ts`, `family.ts` |
 | Timeline: data + lane packing / island | `src/lib/timeline.ts` / `src/components/Timeline.svelte` |
+| Panning: the glide after a swipe / the stretch at the timeline's ends | `src/lib/inertia.ts` / `src/lib/overscroll.ts` |
 | Map: projection + basemap / data / island | `src/lib/geo.ts` / `src/lib/map.ts` / `src/components/PlaceMap.svelte` |
 | Pages for every person, place, event, and group | `src/pages/` |
 | Site bar, menu, and settings (theme, review mode) | `src/layouts/Page.astro` |
