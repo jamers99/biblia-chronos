@@ -75,8 +75,8 @@
   const trackTop = $derived(axisY + TRACK_GAP)
   const peopleTop = $derived(kingdoms.kingdoms.length ? trackTop + kingdoms.rows * TRACK_ROW + 24 : axisY + 50)
   const peopleLanes = $derived(Math.max(1, Math.floor((height - STRIP - 30 - peopleTop) / PERSON_GAP) + 1))
-  const eventY = (lane: number) => axisY - 40 - lane * EVENT_GAP
-  const personY = (lane: number) => peopleTop + lane * PERSON_GAP
+  const itemY = (i: TimelineItem, lane: number) =>
+    i.kind === "event" ? axisY - 40 - lane * EVENT_GAP : peopleTop + lane * PERSON_GAP
 
   const base = $derived(scaleLinear().domain(domain).range([0, width]))
   const k = $derived(transform.k)
@@ -119,9 +119,6 @@
   // Anything on the timeline (an item, a reign, a kingdom) by its id.
   const dimmed = (id: string) => !!focus && id !== focus.id && !related.has(id)
 
-  // Lanes are packed for the whole timeline, not just what's in view, so
-  // nothing changes lane mid-drag; lanes change only when the zoom does.
-
   // An item's footprint: its mark plus its label, which starts at the mark.
   // Attested people's traces fade out past their first and last sighting.
   const FADE = 16
@@ -142,12 +139,13 @@
       ]),
     ),
   )
+  // Lanes are packed for the whole timeline, not just what's in view, so
+  // nothing changes lane mid-drag; lanes change only when the zoom does.
   const lanes = (kind: TimelineItem["kind"], maxLanes: number) =>
     packLanes(items.filter((i) => i.kind === kind && !onTrack.has(i.id)), priority, extent, maxLanes, 12).placed
   const eventLayout = $derived(lanes("event", eventLanes))
   const peopleLayout = $derived(lanes("person", peopleLanes))
-  const inView = (placed: typeof eventLayout) => placed.filter(({ x0, x1 }) => x1 > from && x0 < to)
-  const visible = $derived([inView(eventLayout), inView(peopleLayout)])
+  const drawn = $derived([eventLayout, peopleLayout].map((placed) => placed.filter(({ x0, x1 }) => x1 > from && x0 < to)))
 
   // --- Kingdoms track ----------------------------------------------------------
 
@@ -217,24 +215,25 @@
     return `${k.reigns.length} kings · ${houses} royal ${houses === 1 ? "house" : "houses"}${k.fate ? ` · ${k.fate}` : ""}`
   }
 
-  // Where each placed item is drawn: [left, right, y], for links and the card.
+  // Where links and the card attach to what's drawn: a mark's [left, right, y],
+  // and its footprint, label included, which says whether it's in view.
   const anchors = $derived(
     new Map([
-      ...visible.flatMap((placed) =>
-        placed.map(({ item, lane }) => {
-          const y = item.kind === "event" ? eventY(lane) : personY(lane)
-          return [item.id, [x(item.start), x(item.end), y]] as const
-        }),
+      ...drawn.flatMap((placed) =>
+        placed.map(({ item, lane, x0, x1 }) => [item.id, [x(item.start), x(item.end), itemY(item, lane), [x0, x1]]] as const),
       ),
       ...trackView.flatMap(({ box, reigns }) =>
         reigns.map((r) => {
           const b = reignBox(r, box)
-          return [r.id, [b.x0, b.x0 + b.w, b.y + b.h / 2]] as const
+          return [r.id, [b.x0, b.x0 + b.w, b.y + b.h / 2, [b.x0, b.x0 + b.w]]] as const
         }),
       ),
     ]),
   )
-  const linkable = (id: string) => anchors.has(id) && inWindow(anchors.get(id)!)
+  const anchor = (id: string) => {
+    const a = anchors.get(id)
+    return a && inWindow(a[3]) ? a : undefined
+  }
   // A label never slides out of its item's footprint (where it could hit a neighbour).
   const labelX = (i: TimelineItem, xs: number, xe: number) => stick(xs, xe + 6 - labelWidth(i.name))
 
@@ -257,7 +256,7 @@
       const [a, b] = [x(p.start), x(p.end)]
       const title = Math.max(a, left) + 20
       const size = Math.min(72, (Math.min(b, left + width) - title - 24) / (p.name.length * 0.85))
-      return b > left && a < left + width ? [{ p, a, b, title, size }] : []
+      return inWindow([a, b]) ? [{ p, a, b, title, size }] : []
     }),
   )
   const tickLabel = (year: number) => (year === 0 ? "BC | AD" : formatYear(year))
@@ -358,7 +357,7 @@
         [0, 0],
         [width, height],
       ])
-    if (width === laidOut) return
+    if (!width || width === laidOut) return
     const { x, k } = zoomTransform(svg)
     behavior.transform(select(svg), zoomIdentity.translate((x * width) / laidOut, 0).scale(k))
     laidOut = width
@@ -415,8 +414,8 @@
   const card = $derived.by(() => {
     if (!focus) return undefined
     const corner = { left: width - CARD_W - 24, top: CARD_TOP }
-    const a = anchors.get(focus.id)
-    if (!a || !inWindow(a)) return corner
+    const a = anchor(focus.id)
+    if (!a) return corner
     // Beside the mark if there's room on either side; otherwise (a bar wider
     // than the window) tucked into the top right.
     const [x0, x1, y] = [a[0] - left, a[1] - left, a[2]]
@@ -535,7 +534,7 @@
               onpointerenter={(e) => {
                 if (e.pointerType !== "mouse") return
                 const item = byId.get(r.id)
-                if (item) hovered = { item, x: e.offsetX, y: b.y + b.h, note: `${r.king} · ${r.note ?? r.house}` }
+                if (item) hovered = { item, x: e.clientX, y: b.y + b.h, note: `${r.king} · ${r.note ?? r.house}` }
               }}
               onpointerleave={() => (hovered = undefined)}
             >
@@ -570,12 +569,12 @@
       {/each}
 
       <!-- Links from the selection to its connections -->
-      {#if focus && linkable(focus.id)}
-        {@const [fx0, fx1, fy] = anchors.get(focus.id)!}
+      {#if focus && anchor(focus.id)}
+        {@const [fx0, fx1, fy] = anchor(focus.id)!}
         {@const fx = (Math.max(fx0, left) + Math.min(fx1, left + width)) / 2}
         {#each focus.related as id (id)}
-          {#if linkable(id)}
-            {@const [tx0, tx1, ty] = anchors.get(id)!}
+          {#if anchor(id)}
+            {@const [tx0, tx1, ty] = anchor(id)!}
             {@const tx = (Math.max(tx0, left) + Math.min(tx1, tx0 + 60, left + width)) / 2}
             <path
               pathLength="1"
@@ -590,10 +589,12 @@
       <!-- Events above the axis, people below. Each item sits at its lane via a
            CSS transform, so a lane change on zoom glides rather than jumps. Events
            are clipped at the axis, so their stems can simply run long. -->
-      {#each visible as placed, section (section)}
+      {#each drawn as placed, section (section)}
         <g clip-path={section === 0 ? "url(#tl-above-axis)" : undefined}>
-          {#each placed as { item } (item.id)}
-            {@const [xs, xe, y] = anchors.get(item.id)!}
+          {#each placed as { item, lane } (item.id)}
+            {@const xs = x(item.start)}
+            {@const xe = x(item.end)}
+            {@const y = itemY(item, lane)}
             {@const span = item.end > item.start}
             <!-- Pointer layer; every item also has its own page and index entry. -->
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -607,7 +608,7 @@
                 selected = item
               }}
               onpointerenter={(e) => {
-                if (e.pointerType === "mouse") hovered = { item, x: e.offsetX, y }
+                if (e.pointerType === "mouse") hovered = { item, x: e.clientX, y }
               }}
               onpointerleave={() => (hovered = undefined)}
             >

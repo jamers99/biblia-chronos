@@ -46,6 +46,8 @@ function timeline() {
     const e = Object.assign(new Event(type), { pageX, pageY: 0, clientX: pageX, clientY: 0, view })
     ;(type === "mousedown" ? element : view).dispatchEvent(e)
   }
+  const wheel = (deltaY: number) =>
+    element.dispatchEvent(Object.assign(new Event("wheel"), { deltaY, deltaMode: 0, pageX: 200, pageY: 0 }))
   const behavior = zoom<Element, unknown>()
     .extent([[0, 0], [400, 100]])
     .translateExtent([[0, 0], [400, 100]])
@@ -57,7 +59,7 @@ function timeline() {
     at.most = Math.max(at.most, Math.abs(px))
   }))
   const go = (k: number, x: number) => behavior.transform(select(element), zoomIdentity.translate(x, 0).scale(k))
-  return { at, mouse, wait, go, x: () => zoomTransform(element).x }
+  return { at, mouse, wheel, wait, go, x: () => zoomTransform(element).x }
 }
 
 test("dragging past the right end pulls, holds the view at the end, and springs back", () => {
@@ -113,4 +115,18 @@ test("a glide that runs into an end stretches it and settles", () => {
   wait(2000)
   assert.ok(at.most > 10)
   assert.deepEqual([at.pull, x()], [0, 0])
+})
+
+test("a drag begun just after a wheel zoom still lets go, whatever moves the view meanwhile", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] })
+  const { at, mouse, wheel, wait, go } = timeline()
+  wheel(-100)
+  mouse("mousedown", 200)
+  mouse("mousemove", 500)
+  assert.ok(at.pull > 0)
+  t.mock.timers.tick(200) // d3-zoom ends the wheel zoom, and forgets the drag with it
+  go(1, 0)
+  mouse("mouseup", 500)
+  wait(1000)
+  assert.equal(at.pull, 0)
 })

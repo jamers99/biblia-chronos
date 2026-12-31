@@ -56,8 +56,8 @@ export function addOverscroll<E extends Element>(behavior: ZoomBehavior<E, unkno
 
   behavior
     .on("start.overscroll", ({ sourceEvent }) => {
-      dragging = /^(mousedown|touchstart)$/.test(sourceEvent?.type)
-      if (!dragging) return
+      if (!/^(mousedown|touchstart)$/.test(sourceEvent?.type)) return dragging && drop()
+      dragging = true
       cancelAnimationFrame(frame)
       caught = pull
     })
