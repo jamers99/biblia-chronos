@@ -189,7 +189,7 @@ export type TrackLabel = { text: string; start: number; end: number; width: numb
 // pixels but sticking to the left edge while the range runs off-screen, and
 // never overlapping the one before. A label that no longer fits in its range
 // is dropped. Returns each kept label's x.
-export function placeLabels<T extends TrackLabel>(labels: T[], edge = 6, gap = 12): (T & { x: number })[] {
+export function placeLabels<T extends TrackLabel>(labels: T[], edge: number, gap = 12): (T & { x: number })[] {
   const out: (T & { x: number })[] = []
   let next = -Infinity
   for (const l of labels) {

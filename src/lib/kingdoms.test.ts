@@ -55,7 +55,7 @@ test("placeLabels sticks labels to the edge, keeps them apart, and drops what do
     { text: "House 1", start: -200, end: 200, width: 50 }, // pushed right of "Kingdom"
     { text: "House 2", start: 200, end: 230, width: 50 }, // too narrow
     { text: "House 3", start: 300, end: 900, width: 50 },
-  ])
+  ], 6)
   assert.deepEqual(placed.map((l) => [l.text, l.x]), [["Kingdom", 6], ["House 1", 78], ["House 3", 304]])
 })
 
