@@ -1,0 +1,109 @@
+[
+  {
+    "id": "augustus_366",
+    "birth": { "earliest": -62, "latest": -62, "display": "63 BC", "source": "suetonius" },
+    "death": { "earliest": 14, "latest": 14, "display": "AD 14", "source": "suetonius" }
+  },
+  {
+    "id": "tiberius_2852",
+    "birth": { "earliest": -41, "latest": -41, "display": "42 BC", "source": "suetonius" },
+    "death": { "earliest": 37, "latest": 37, "display": "AD 37", "source": "tacitus-annals" },
+    "scriptureRefs": [
+      { "book": "matt", "chapter": 22, "verse": 17 },
+      { "book": "matt", "chapter": 22, "verse": 21 },
+      { "book": "mark", "chapter": 12, "verse": 14 },
+      { "book": "mark", "chapter": 12, "verse": 16 },
+      { "book": "mark", "chapter": 12, "verse": 17 },
+      { "book": "luke", "chapter": 3, "verse": 1 },
+      { "book": "luke", "chapter": 20, "verse": 22 },
+      { "book": "luke", "chapter": 20, "verse": 24 },
+      { "book": "luke", "chapter": 20, "verse": 25 },
+      { "book": "luke", "chapter": 23, "verse": 2 },
+      { "book": "john", "chapter": 19, "verse": 12 },
+      { "book": "john", "chapter": 19, "verse": 15 }
+    ]
+  },
+  {
+    "id": "claudius_947",
+    "birth": { "earliest": -9, "latest": -9, "display": "10 BC", "source": "suetonius" },
+    "death": { "earliest": 54, "latest": 54, "display": "AD 54", "source": "suetonius" },
+    "scriptureRefs": [
+      { "book": "acts", "chapter": 11, "verse": 28 },
+      { "book": "acts", "chapter": 17, "verse": 7 },
+      { "book": "acts", "chapter": 18, "verse": 2 }
+    ]
+  },
+  {
+    "id": "nero",
+    "kind": "person",
+    "name": "Nero",
+    "displayTitle": "Nero (5th Roman Emperor)",
+    "isProperName": true,
+    "gender": "male",
+    "source": "editorial",
+    "description": "Roman emperor from AD 54 to 68, the “Caesar” of Paul's appeal. Scripture never gives his name: Festus calls him Caesar and, in the KJV, “Augustus” (Acts 25:21, 25), which by then was a title every emperor bore (Greek Sebastos, “his majesty”), not the first emperor, who had died in AD 14. Paul appealed to him about AD 59 (Acts 25:11–12), was sent to Rome to stand before him (Acts 27:24), and greeted the Philippians from saints of “Caesar's household” (Philippians 4:22). Tacitus tells of his blaming the Christians of Rome for the great fire of AD 64 (Annals 15.44); Christian tradition, outside Scripture, places the deaths of Peter and Paul in his reign. He took his own life in AD 68 (Suetonius, Nero 49).",
+    "birth": { "earliest": 37, "latest": 37, "display": "AD 37", "source": "suetonius" },
+    "death": { "earliest": 68, "latest": 68, "display": "AD 68", "source": "suetonius" },
+    "scriptureRefs": [
+      { "book": "acts", "chapter": 25, "verse": 8 },
+      { "book": "acts", "chapter": 25, "verse": 10 },
+      { "book": "acts", "chapter": 25, "verse": 11 },
+      { "book": "acts", "chapter": 25, "verse": 12 },
+      { "book": "acts", "chapter": 25, "verse": 21 },
+      { "book": "acts", "chapter": 25, "verse": 25 },
+      { "book": "acts", "chapter": 26, "verse": 32 },
+      { "book": "acts", "chapter": 27, "verse": 24 },
+      { "book": "acts", "chapter": 28, "verse": 19 },
+      { "book": "phil", "chapter": 4, "verse": 22 }
+    ]
+  },
+  {
+    "id": "cyrenius_967",
+    "death": { "earliest": 21, "latest": 21, "display": "AD 21", "source": "tacitus-annals" }
+  },
+  {
+    "id": "herod_1504",
+    "description": "Herod the Great, king of Judea, in whose days Jesus and John the Baptist were born (Matthew 2:1; Luke 1:5). Rome's Senate named him king in 40 BC, and he took Jerusalem in 37 BC (Josephus, Antiquities 14.381–389, 14.487–488). He rebuilt the temple on a grand scale (John 2:20; Antiquities 15.380) and built Caesarea, naming it for Augustus. Josephus remembers him as ruthless toward rivals, even his own sons. He died at Jericho in 4 BC by the usual reckoning, aged almost seventy (Antiquities 17.148, 17.191), and his kingdom was split among his sons Archelaus, Antipas and Philip (Matthew 2:22; Luke 3:1). A minority of scholars dates his death to 1 BC.",
+    "descriptionSource": "editorial",
+    "birth": { "earliest": -74, "latest": -71, "display": "c. 73 BC", "source": "josephus-antiquities" },
+    "death": { "earliest": -3, "latest": -3, "display": "4 BC", "source": "josephus-antiquities" }
+  },
+  {
+    "id": "herod_1506",
+    "birth": { "earliest": -11, "latest": -9, "display": "c. 10 BC", "source": "josephus-antiquities" },
+    "death": { "earliest": 44, "latest": 44, "display": "AD 44", "source": "josephus-antiquities" }
+  },
+  {
+    "id": "agrippa_111",
+    "birth": { "earliest": 27, "latest": 28, "display": "AD 27", "source": "josephus-antiquities" },
+    "death": { "earliest": 92, "latest": 100, "display": "c. AD 92–100", "source": "josephus-antiquities" }
+  },
+  {
+    "id": "bernice_482",
+    "birth": { "earliest": 27, "latest": 28, "display": "AD 28", "source": "josephus-antiquities" }
+  },
+  {
+    "id": "drusilla_1024",
+    "birth": { "earliest": 37, "latest": 38, "display": "AD 38", "source": "josephus-antiquities" }
+  },
+  {
+    "id": "philip_2346",
+    "description": "Philip the tetrarch, a son of Herod the Great by Cleopatra of Jerusalem, and a half-brother of Antipas and Archelaus. He ruled the lands northeast of the Sea of Galilee, Ituraea and Trachonitis among them (Luke 3:1), from his father's death in 4 BC until he died in AD 34, the twentieth year of Tiberius (Josephus, Antiquities 18.106). He rebuilt Paneas as Caesarea Philippi (Matthew 16:13) and Bethsaida as Julias (Antiquities 18.28). Josephus says he married Salome, the daughter of Herodias (Antiquities 18.137). He is not the Philip who was Herodias's first husband (Mark 6:17).",
+    "descriptionSource": "editorial",
+    "death": { "earliest": 34, "latest": 34, "display": "AD 34", "source": "josephus-antiquities" }
+  },
+  {
+    "id": "daughter_of_herodias_983",
+    "description": "The girl whose dance before Herod Antipas led to the beheading of John the Baptist (Matthew 14:6–11; Mark 6:22–28). The Gospels don't name her; Josephus gives her name as Salome, daughter of Herodias by her first husband, and says she later married Philip the tetrarch (Antiquities 18.136–137).",
+    "descriptionSource": "editorial"
+  },
+  {
+    "id": "judas_1757",
+    "description": "Judas of Galilee, whom Gamaliel recalls as a rebel who “rose up in the days of the taxing” and perished (Acts 5:37). Josephus describes a Judas, called a Galilean or Gaulanite, who led resistance to the census of Judea taken by Quirinius in AD 6, after Archelaus was deposed, teaching that paying tribute to Rome was submitting to a master other than God (Antiquities 18.1–10, 18.23; War 2.118).",
+    "descriptionSource": "editorial"
+  },
+  {
+    "id": "portius_2367",
+    "death": { "earliest": 62, "latest": 62, "display": "AD 62", "source": "josephus-antiquities" }
+  }
+]

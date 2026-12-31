@@ -30,5 +30,59 @@
     "title": "Biblia Chronos editors",
     "kind": "other",
     "notes": "Records authored by this project. Each one explains its basis in its description, citing the upstream records or scholarship it relies on."
+  },
+  {
+    "id": "josephus-antiquities",
+    "title": "Antiquities of the Jews",
+    "author": "Flavius Josephus (tr. William Whiston, 1737)",
+    "url": "https://www.gutenberg.org/ebooks/2848",
+    "license": "Public domain",
+    "kind": "book",
+    "notes": "Written about AD 93–94. Cited by book and section, e.g. Antiquities 18.35 (the section numbers of Niese's edition, which most modern translations print)."
+  },
+  {
+    "id": "josephus-war",
+    "title": "The Jewish War",
+    "author": "Flavius Josephus (tr. William Whiston, 1737)",
+    "url": "https://www.gutenberg.org/ebooks/2850",
+    "license": "Public domain",
+    "kind": "book",
+    "notes": "Written in the 70s AD. Cited by book and section, e.g. War 2.183."
+  },
+  {
+    "id": "tacitus-annals",
+    "title": "Annals",
+    "author": "Tacitus (tr. A. J. Church and W. J. Brodribb, 1876)",
+    "url": "https://classics.mit.edu/Tacitus/annals.html",
+    "license": "Public domain",
+    "kind": "book",
+    "notes": "Written about AD 116. A history of Rome from Tiberius to Nero, cited by book and chapter, e.g. Annals 3.48."
+  },
+  {
+    "id": "suetonius",
+    "title": "The Lives of the Twelve Caesars",
+    "author": "Suetonius (tr. J. C. Rolfe, 1914)",
+    "url": "https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/",
+    "license": "Public domain",
+    "kind": "book",
+    "notes": "Written about AD 121. Cited by life and chapter, e.g. Augustus 100."
+  },
+  {
+    "id": "pilate-stone",
+    "title": "The Pilate inscription",
+    "kind": "other",
+    "notes": "A limestone block found in the theatre at Caesarea Maritima in 1961, naming Pontius Pilate prefect of Judaea. Now in the Israel Museum."
+  },
+  {
+    "id": "gallio-inscription",
+    "title": "The Gallio inscription",
+    "kind": "other",
+    "notes": "Fragments of a letter of the emperor Claudius found at Delphi, naming Gallio as proconsul of Achaia. It is dated by Claudius's 26th acclamation as emperor, in AD 52, which puts Gallio's year in office in 51–52."
+  },
+  {
+    "id": "nabataean-coins",
+    "title": "Coins of Aretas IV",
+    "kind": "other",
+    "notes": "Nabataean coins are dated by the years of the king's reign. Aretas IV's run to his 48th year, which puts his reign at about 9 BC to AD 40."
   }
 ]

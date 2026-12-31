@@ -149,5 +149,239 @@
       { "book": "neh", "chapter": 12, "verse": 42 },
       { "book": "neh", "chapter": 12, "verse": 43 }
     ]
+  },
+  {
+    "id": "reign-of-augustus",
+    "kind": "event",
+    "name": "Reign of Augustus",
+    "source": "editorial",
+    "description": "Octavian, Julius Caesar's adopted heir, won sole power over the Roman world at Actium in 31 BC, and in 27 BC the Senate gave him the name Augustus (Suetonius, Augustus 7). He ruled until his death in AD 14 (Augustus 100). Luke sets Jesus' birth under his decree “that all the world should be taxed” (Luke 2:1). Later emperors took “Augustus” as a title, which is why the KJV uses it for Nero in Acts 25:21.",
+    "date": { "earliest": -26, "latest": 14, "display": "27 BC – AD 14", "source": "suetonius" },
+    "scriptureRefs": [
+      { "book": "luke", "chapter": 2, "verse": 1 }
+    ]
+  },
+  {
+    "id": "reign-of-tiberius",
+    "kind": "event",
+    "name": "Reign of Tiberius",
+    "source": "editorial",
+    "description": "Tiberius, Augustus's stepson, ruled from AD 14 until his death in AD 37 (Tacitus, Annals 1.5–7, 6.50). He is the emperor of Jesus' ministry. Luke dates John the Baptist's call to “the fifteenth year of the reign of Tiberius Caesar” (Luke 3:1), AD 28 or 29 counting from his accession, or a little earlier if Luke counted from his shared rule with Augustus. Every “Caesar” of the Gospels is him: the face on the tribute coin (Mark 12:16) and the Caesar whose friend Pilate feared not to be (John 19:12).",
+    "date": { "earliest": 14, "latest": 37, "display": "AD 14–37", "source": "tacitus-annals" },
+    "scriptureRefs": [
+      { "book": "matt", "chapter": 22, "verse": 17 },
+      { "book": "matt", "chapter": 22, "verse": 21 },
+      { "book": "mark", "chapter": 12, "verse": 14 },
+      { "book": "mark", "chapter": 12, "verse": 16 },
+      { "book": "mark", "chapter": 12, "verse": 17 },
+      { "book": "luke", "chapter": 3, "verse": 1 },
+      { "book": "luke", "chapter": 20, "verse": 22 },
+      { "book": "luke", "chapter": 20, "verse": 24 },
+      { "book": "luke", "chapter": 20, "verse": 25 },
+      { "book": "luke", "chapter": 23, "verse": 2 },
+      { "book": "john", "chapter": 19, "verse": 12 },
+      { "book": "john", "chapter": 19, "verse": 15 }
+    ]
+  },
+  {
+    "id": "reign-of-claudius",
+    "kind": "event",
+    "name": "Reign of Claudius",
+    "source": "editorial",
+    "description": "Claudius ruled from AD 41 until his death in AD 54 (Suetonius, Claudius 10, 45). Acts names him twice. The famine Agabus foretold came “in the days of Claudius Caesar” (Acts 11:28): Josephus tells of severe famine in Judea in the mid-40s (Antiquities 20.51–53, 20.101). And Claudius “had commanded all Jews to depart from Rome” (Acts 18:2): Suetonius records the expulsion (Claudius 25.4), and the fifth-century writer Orosius dates it to AD 49. The “decrees of Caesar” at Thessalonica (Acts 17:7) were also his.",
+    "date": { "earliest": 41, "latest": 54, "display": "AD 41–54", "source": "suetonius" },
+    "scriptureRefs": [
+      { "book": "acts", "chapter": 11, "verse": 28 },
+      { "book": "acts", "chapter": 17, "verse": 7 },
+      { "book": "acts", "chapter": 18, "verse": 2 }
+    ]
+  },
+  {
+    "id": "reign-of-nero",
+    "kind": "event",
+    "name": "Reign of Nero",
+    "source": "editorial",
+    "description": "Nero succeeded Claudius in AD 54 and ruled until his death in AD 68 (Suetonius, Nero 8, 49). He is the Caesar to whom Paul appealed at Caesarea (Acts 25:11–12) and before whom he was sent to Rome (Acts 27:24; 28:19). In Acts 25:21 and 25 the KJV calls him “Augustus”: by then a title of every emperor, not the name of the first one.",
+    "date": { "earliest": 54, "latest": 68, "display": "AD 54–68", "source": "suetonius" },
+    "scriptureRefs": [
+      { "book": "acts", "chapter": 25, "verse": 8 },
+      { "book": "acts", "chapter": 25, "verse": 10 },
+      { "book": "acts", "chapter": 25, "verse": 11 },
+      { "book": "acts", "chapter": 25, "verse": 12 },
+      { "book": "acts", "chapter": 25, "verse": 21 },
+      { "book": "acts", "chapter": 25, "verse": 25 },
+      { "book": "acts", "chapter": 26, "verse": 32 },
+      { "book": "acts", "chapter": 27, "verse": 24 },
+      { "book": "acts", "chapter": 28, "verse": 19 },
+      { "book": "phil", "chapter": 4, "verse": 22 }
+    ]
+  },
+  {
+    "id": "reign-of-herod-the-great",
+    "kind": "event",
+    "name": "Reign of Herod the Great",
+    "source": "editorial",
+    "description": "Herod was named king of Judea by Rome's Senate in 40 BC and ruled from his capture of Jerusalem in 37 BC to his death, by the usual reckoning in 4 BC (Josephus, Antiquities 14.381–389, 14.487–488, 17.191). Jesus and John the Baptist were born “in the days of Herod the king” (Matthew 2:1; Luke 1:5).",
+    "date": { "earliest": -36, "latest": -3, "display": "37–4 BC", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "matt", "chapter": 2, "verse": 1 },
+      { "book": "luke", "chapter": 1, "verse": 5 }
+    ]
+  },
+  {
+    "id": "reign-of-archelaus",
+    "kind": "event",
+    "name": "Reign of Archelaus",
+    "source": "editorial",
+    "description": "At Herod's death Augustus gave Archelaus Judea, Samaria and Idumea, as ethnarch rather than king (Josephus, Antiquities 17.317–320). Fear of him led Joseph to settle in Galilee (Matthew 2:22). After complaints from Judeans and Samaritans, Augustus deposed and banished him in AD 6, and Judea came under Roman governors (Antiquities 17.342–344).",
+    "date": { "earliest": -3, "latest": 6, "display": "4 BC – AD 6", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "matt", "chapter": 2, "verse": 22 }
+    ]
+  },
+  {
+    "id": "reign-of-herod-antipas",
+    "kind": "event",
+    "name": "Reign of Herod Antipas",
+    "source": "editorial",
+    "description": "Herod Antipas ruled Galilee and Perea as tetrarch from his father's death in 4 BC (Luke 3:1). He imprisoned and beheaded John the Baptist, which Josephus also records (Antiquities 18.116–119), and Pilate sent Jesus to him (Luke 23:7). In AD 39 the emperor Gaius (Caligula) deposed him and sent him into exile with Herodias (Antiquities 18.240–256).",
+    "date": { "earliest": -3, "latest": 39, "display": "4 BC – AD 39", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "matt", "chapter": 14, "verse": 1 },
+      { "book": "luke", "chapter": 3, "verse": 1 },
+      { "book": "luke", "chapter": 13, "verse": 31 },
+      { "book": "luke", "chapter": 23, "verse": 7 }
+    ]
+  },
+  {
+    "id": "reign-of-philip-the-tetrarch",
+    "kind": "event",
+    "name": "Reign of Philip the tetrarch",
+    "source": "editorial",
+    "description": "Philip, a son of Herod the Great, ruled the lands northeast of the Sea of Galilee, Ituraea and Trachonitis among them (Luke 3:1), from 4 BC until he died in the twentieth year of Tiberius, AD 34, after 37 years (Josephus, Antiquities 18.106).",
+    "date": { "earliest": -3, "latest": 34, "display": "4 BC – AD 34", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "luke", "chapter": 3, "verse": 1 }
+    ]
+  },
+  {
+    "id": "reign-of-herod-agrippa-i",
+    "kind": "event",
+    "name": "Reign of Herod Agrippa I",
+    "source": "editorial",
+    "description": "Agrippa, a grandson of Herod the Great, was made king of Philip's former lands by the emperor Gaius in AD 37; Claudius added Judea and Samaria in AD 41, restoring his grandfather's kingdom (Josephus, Antiquities 18.237, 19.274). He is “Herod the king” who killed James and imprisoned Peter (Acts 12:1–4), so those events fall between 41 and 44. Josephus also tells of his sudden death at Caesarea in AD 44, after being hailed as a god (Antiquities 19.343–350), much as Acts 12:21–23 does.",
+    "date": { "earliest": 37, "latest": 44, "display": "AD 37–44", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "acts", "chapter": 12, "verse": 1 },
+      { "book": "acts", "chapter": 12, "verse": 21 }
+    ]
+  },
+  {
+    "id": "reign-of-agrippa-ii",
+    "kind": "event",
+    "name": "Reign of Agrippa II",
+    "source": "editorial",
+    "description": "Agrippa II, son of Agrippa I, was given the small kingdom of Chalcis about AD 50 and in AD 53 traded it for Philip's former tetrarchy (Josephus, Antiquities 20.104, 20.138). Rome also put the temple and the choice of high priest in his hands. As “king Agrippa” he heard Paul's defence at Caesarea with his sister Bernice, about AD 59 (Acts 25:13–26:32). He stayed loyal to Rome in the war of AD 66–70 and died sometime between about 92 and 100.",
+    "date": { "earliest": 49, "latest": 100, "display": "c. AD 50 – c. 92/100", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "acts", "chapter": 25, "verse": 13 },
+      { "book": "acts", "chapter": 26, "verse": 2 },
+      { "book": "acts", "chapter": 26, "verse": 27 }
+    ]
+  },
+  {
+    "id": "reign-of-aretas-iv",
+    "kind": "event",
+    "name": "Reign of Aretas IV",
+    "source": "editorial",
+    "description": "Aretas IV ruled the Nabataean kingdom, whose capital was Petra, from about 9 BC to AD 40, the span of his dated coins (Josephus, Antiquities 16.294). Paul escaped Damascus, where “the governor under Aretas the king” watched the gates (2 Corinthians 11:32; Acts 9:23–25), so that escape came before AD 40. Antipas's first wife was Aretas's daughter; when Antipas left her for Herodias, Aretas later went to war with him (Antiquities 18.109–115).",
+    "date": { "earliest": -8, "latest": 40, "display": "9 BC – AD 40", "source": "nabataean-coins" },
+    "scriptureRefs": [
+      { "book": "2cor", "chapter": 11, "verse": 32 }
+    ]
+  },
+  {
+    "id": "pilate-governs-judea",
+    "kind": "event",
+    "name": "Pilate governs Judea",
+    "source": "editorial",
+    "description": "Pontius Pilate was Rome's prefect of Judea for ten years, from AD 26 until the Syrian legate Vitellius sent him to Rome to answer for a massacre of Samaritans in AD 36 (Josephus, Antiquities 18.35, 18.85–89). Josephus and Philo describe clashes like the one in Luke 13:1. A stone found at Caesarea in 1961 bears his name and title, and Tacitus names him as the governor who put Christ to death under Tiberius (Annals 15.44).",
+    "date": { "earliest": 26, "latest": 36, "display": "AD 26–36", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "matt", "chapter": 27, "verse": 2 },
+      { "book": "luke", "chapter": 3, "verse": 1 },
+      { "book": "luke", "chapter": 13, "verse": 1 }
+    ]
+  },
+  {
+    "id": "felix-governs-judea",
+    "kind": "event",
+    "name": "Felix governs Judea",
+    "source": "editorial",
+    "description": "Antonius Felix, a freedman, governed Judea from about AD 52 under Claudius until Nero replaced him with Festus, about AD 59 or 60 (Josephus, Antiquities 20.137, 20.182; Tacitus, Annals 12.54). Paul was held at Caesarea for the last two years of his term (Acts 24:27). His wife Drusilla was a daughter of Agrippa I (Acts 24:24; Antiquities 20.141–144).",
+    "date": { "earliest": 52, "latest": 60, "display": "c. AD 52 – 59/60", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "acts", "chapter": 23, "verse": 24 },
+      { "book": "acts", "chapter": 24, "verse": 27 }
+    ]
+  },
+  {
+    "id": "festus-governs-judea",
+    "kind": "event",
+    "name": "Festus governs Judea",
+    "source": "editorial",
+    "description": "Porcius Festus succeeded Felix about AD 59 or 60 (Acts 24:27; Josephus, Antiquities 20.182) and died in office about AD 62 (Antiquities 20.197). Soon after arriving he heard Paul, who appealed to Caesar (Acts 25:1–12).",
+    "date": { "earliest": 59, "latest": 62, "display": "c. AD 59/60–62", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "acts", "chapter": 24, "verse": 27 },
+      { "book": "acts", "chapter": 25, "verse": 1 }
+    ]
+  },
+  {
+    "id": "gallio-proconsul-of-achaia",
+    "kind": "event",
+    "name": "Gallio proconsul of Achaia",
+    "source": "editorial",
+    "description": "Junius Gallio, the elder brother of the philosopher Seneca, was proconsul of Achaia when the Jews of Corinth brought Paul before him (Acts 18:12–17). A letter of Claudius found at Delphi names him as proconsul and dates his year in office to AD 51–52, one of the firmest anchors for dating Paul's travels.",
+    "date": { "earliest": 51, "latest": 52, "display": "AD 51–52", "source": "gallio-inscription" },
+    "scriptureRefs": [
+      { "book": "acts", "chapter": 18, "verse": 12 }
+    ]
+  },
+  {
+    "id": "annas-is-high-priest",
+    "kind": "event",
+    "name": "Annas is high priest",
+    "source": "editorial",
+    "description": "Quirinius made Annas (Ananus son of Seth) high priest in AD 6, and the governor Gratus removed him about AD 15 (Josephus, Antiquities 18.26, 18.34). Five of his sons and his son-in-law Caiaphas held the office after him, and he kept great influence, which is why Luke and John still give him the title in Jesus' day (Luke 3:2; John 18:13).",
+    "date": { "earliest": 6, "latest": 15, "display": "AD 6–15", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "luke", "chapter": 3, "verse": 2 },
+      { "book": "john", "chapter": 18, "verse": 13 }
+    ]
+  },
+  {
+    "id": "caiaphas-is-high-priest",
+    "kind": "event",
+    "name": "Caiaphas is high priest",
+    "source": "editorial",
+    "description": "Joseph Caiaphas, son-in-law of Annas (John 18:13), was made high priest by the governor Gratus about AD 18 and removed by the Syrian legate Vitellius about AD 36 or 37, just after Pilate (Josephus, Antiquities 18.35, 18.95). He was high priest “that same year” Jesus was tried (John 11:49). An ossuary found in Jerusalem in 1990, inscribed “Joseph son of Caiaphas”, may be his family's.",
+    "date": { "earliest": 18, "latest": 37, "display": "c. AD 18–36/37", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "matt", "chapter": 26, "verse": 3 },
+      { "book": "john", "chapter": 11, "verse": 49 },
+      { "book": "john", "chapter": 18, "verse": 13 }
+    ]
+  },
+  {
+    "id": "judas-of-galilee-revolts",
+    "kind": "event",
+    "name": "Judas of Galilee revolts",
+    "source": "editorial",
+    "description": "When Archelaus was deposed in AD 6, Quirinius, the legate of Syria, took a census of Judea for taxation. Judas of Galilee led a revolt against it, calling payment of tribute slavery to Rome (Josephus, Antiquities 18.1–10; War 2.118). Gamaliel recalls him as one who “rose up in the days of the taxing” and perished (Acts 5:37). Luke 2:2 also ties a census to Quirinius, at Jesus' birth; how that census relates to this one is a long-debated question.",
+    "date": { "earliest": 6, "latest": 6, "display": "AD 6", "source": "josephus-antiquities" },
+    "scriptureRefs": [
+      { "book": "acts", "chapter": 5, "verse": 37 }
+    ]
   }
 ]
